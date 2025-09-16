@@ -1,0 +1,26 @@
+body {
+  background-color: #000;
+}
+
+.login-card {
+  max-width: 450px;
+  width: 100%;
+}
+
+.form-control {
+  color: white !important;
+}
+
+.carousel img {
+  height: 100vh;
+  object-fit: cover;
+}
+
+.text-warning {
+  color: #ffc107 !important;
+}
+
+.btn-warning {
+  background-color: #ffc107;
+  border: none;
+}

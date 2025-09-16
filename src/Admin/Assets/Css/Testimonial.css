@@ -1,0 +1,83 @@
+/* Main container to center the form */
+.admin-form-container {
+    background-color: #f4f7f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 3rem 1rem;
+    min-height: 100vh;
+}
+
+/* The card holding the form */
+.admin-form-card {
+    background-color: #ffffff;
+    padding: 2.5rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 650px;
+}
+
+.admin-form-header {
+    margin-bottom: 2rem;
+    color: #333;
+    font-weight: 600;
+}
+
+/* Image preview styles */
+.image-preview-container {
+    width: 150px;
+    height: 150px;
+    border: 2px dashed #ddd;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    margin: 0 auto;
+    background-color: #f8f9fa;
+}
+
+.image-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-placeholder span {
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+/* Interactive Star Rating */
+.star-rating-input {
+    font-size: 2rem;
+    color: #d1d1d1;
+    cursor: pointer;
+}
+
+.star-rating-input .fa-star {
+    margin: 0 5px;
+    transition: color 0.2s ease-in-out;
+}
+
+.star-rating-input .fa-star.active {
+    color: #FFD700; /* Gold color */
+}
+
+/* General form styling */
+.form-label {
+    font-weight: 500;
+    color: #555;
+}
+
+.form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.submit-btn {
+    padding: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+}

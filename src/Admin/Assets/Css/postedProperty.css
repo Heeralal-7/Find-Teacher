@@ -1,0 +1,166 @@
+/* Posted Property Styles */
+.homeS {
+  margin-top: 80px;
+  font-weight: 700;
+  color: #1D7BA9;
+}
+
+/* Table container with custom scrollbar */
+.home-services-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+.home-services-table-wrapper::-webkit-scrollbar {
+  height: 8px;
+}
+
+.home-services-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.home-services-table-wrapper::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.home-services-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Table base styles */
+.home-services-table {
+  min-width: 1400px;
+  margin-bottom: 0;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Table header */
+.home-services-thead {
+  background-color: #071118d4;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.home-services-th {
+  white-space: nowrap;
+  padding: 12px 8px;
+  font-weight: bold;
+  border-bottom: 2px solid #495057;
+  text-align: left;
+}
+
+/* Column width optimizations */
+.home-services-th:nth-child(1) { min-width: 50px; }    
+.home-services-th:nth-child(2) { min-width: 100px; } 
+.home-services-th:nth-child(3) { min-width: 120px; }   
+.home-services-th:nth-child(4) { min-width: 150px; }   
+.home-services-th:nth-child(5) { min-width: 120px; }   
+.home-services-th:nth-child(6) { min-width: 80px; }    
+.home-services-th:nth-child(7) { min-width: 50px; }    
+.home-services-th:nth-child(8) { min-width: 40px; }    
+.home-services-th:nth-child(9) { min-width: 40px; }    
+.home-services-th:nth-child(10) { min-width: 130px; }  
+.home-services-th:nth-child(11) { min-width: 120px; }  
+.home-services-th:nth-child(12) { min-width: 150px; }  
+.home-services-td:nth-child(13) { min-width: 250px; }  /* Description (increased) */
+.home-services-th:nth-child(14) { min-width: 120px; }  /* Expected Price */
+.home-services-th:nth-child(15) { min-width: 120px; }  /* Maintenance */
+.home-services-th:nth-child(16) { min-width: 150px; }  /* Image (increased) */
+.home-services-th:nth-child(17) { min-width: 140px; }  /* Action */
+
+/* Table body cells */
+.home-services-td {
+  padding: 12px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid #c9cfd4;
+}
+
+/* Special styling for description and image cells */
+.description-cell {
+  max-width: 250px;
+  word-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.image-cell {
+  max-width: 150px;
+  word-wrap: break-word;
+}
+
+/* Action buttons - horizontal layout */
+.home-services-action-buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+}
+
+.home-services-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  min-width: 65px;
+  flex-shrink: 0;
+}
+
+.home-services-btn-approve {
+  background-color: #28a745;
+  color: white;
+}
+
+.home-services-btn-approve:hover {
+  background-color: #218838;
+  transform: translateY(-1px);
+}
+
+.home-services-btn-reject {
+  background-color: #dc3545;
+  color: white;
+}
+
+.home-services-btn-reject:hover {
+  background-color: #c82333;
+  transform: translateY(-1px);
+}
+
+.home-services-btn:active {
+  transform: translateY(0);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .home-services-table {
+    min-width: 1200px;
+  }
+  
+  .home-services-th,
+  .home-services-td {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+  
+  .home-services-action-buttons {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .home-services-btn {
+    min-width: 60px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}

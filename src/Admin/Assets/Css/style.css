@@ -1,0 +1,269 @@
+/* style.css */
+
+/* Responsive Sidebar Styles */
+.txt-color {
+  color: #1D7BA9 !important;
+}
+
+.icon-color {
+  color: #1D7BA9 !important;
+}
+
+/* Sidebar Base Styles */
+.navbar-vertical {
+  transition: left 0.3s ease-in-out;
+  position: fixed !important;
+  top: 0 !important;
+  height: 100vh !important;
+  width: 280px !important;
+  z-index: 1045 !important;
+  overflow-y: auto !important;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+
+/* Mobile Sidebar Styles */
+@media (max-width: 991.98px) {
+  .navbar-vertical {
+    left: -280px !important;
+  }
+  
+  .navbar-vertical.show {
+    left: 0 !important;
+  }
+  
+  /* Adjust main content for mobile toggle button */
+  .mainWrapper {
+    padding-top: 60px;
+    margin-left: 0 !important;
+  }
+}
+
+/* Desktop Sidebar Styles */
+@media (min-width: 992px) {
+  .navbar-vertical {
+    left: 0 !important;
+    position: fixed !important;
+  }
+  
+  .mainWrapper {
+    padding-top: 0;
+    margin-left: 280px !important;
+  }
+  
+  /* Adjust content wrapper for desktop */
+  .content-wrapper {
+    width: calc(100vw - 280px);
+  }
+}
+
+/* Navigation Link Styles */
+.nav-link {
+  padding: 12px 16px;
+  border-radius: 0;
+  border-top-right-radius: 50px;
+  border-bottom-right-radius: 50px;
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+}
+
+.nav-link .nav-text {
+  transition: color 0.2s ease-in-out;
+}
+
+/* Hover State */
+.button-hover:hover {
+  background-color: #1D7BA9;
+  cursor: pointer;
+}
+
+.button-hover:hover .icon-color {
+  color: #ffffff !important;
+}
+
+.button-hover:hover .nav-text {
+  color: #ffffff !important;
+}
+
+/* Active State */
+.button-hover .nav-link.active {
+  background-color: #1D7BA9;
+}
+
+.button-hover .nav-link.active .icon-color {
+  color: #ffffff !important;
+}
+
+.button-hover .nav-link.active .nav-text {
+  color: #ffffff !important;
+}
+
+/* Content Wrapper */
+.content-wrapper {
+  min-height: calc(100vh - 70px);
+  background-color: #f8f9fa;
+}
+
+/* Overlay for mobile sidebar */
+.offcanvas-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.offcanvas-backdrop.show {
+  opacity: 1;
+}
+
+/* Main wrapper adjustments */
+.mainWrapper {
+  transition: margin-left 0.3s ease-in-out;
+}
+
+/* Upload Services Styles (keeping your existing styles) */
+.upload-services-container {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+.upload-services-card {
+  border: none;
+  border-radius: 12px;
+  background-color: white;
+}
+
+.upload-services-card-body {
+  padding: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.upload-services-input {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 16px;
+  color: #666;
+}
+
+.upload-services-input:focus {
+  box-shadow: none;
+  border-color: #1D7BA9;
+  outline: none;
+}
+
+.upload-services-btn {
+  background-color: #1D7BA9;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 48px;
+  transition: background-color 0.3s ease;
+}
+
+.upload-services-btn:hover {
+  background-color: #155a7a;
+  color: white;
+}
+
+.upload-services-btn:focus {
+  background-color: #155a7a;
+  color: white;
+  box-shadow: 0 0 0 0.2rem #1d7ba940;
+}
+
+.upload-services-label {
+  font-weight: 500;
+  color: #212529;
+  margin-bottom: 0.5rem;
+}
+
+.upload-services-form-group {
+  margin-bottom: 1.5rem;
+}
+
+/* Responsive Typography */
+@media (max-width: 575.98px) {
+  .nav-text {
+    font-size: 14px !important;
+  }
+  
+  .navbar-brand img {
+    width: 80px !important;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .nav-text {
+    font-size: 15px !important;
+  }
+}
+
+/* Scrollbar Styling */
+.navbar-vertical::-webkit-scrollbar {
+  width: 4px;
+}
+
+.navbar-vertical::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.navbar-vertical::-webkit-scrollbar-thumb {
+  background: #1D7BA9;
+  border-radius: 4px;
+}
+
+.navbar-vertical::-webkit-scrollbar-thumb:hover {
+  background: #155a7a;
+}
+
+/* Styles for the Forgot Password Modal */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7); /* Darker backdrop */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050; /* Ensures it's on top */
+  backdrop-filter: blur(3px); /* Optional: Adds a nice blur effect */
+}
+
+.modal-content-container {
+  width: 90%;
+  max-width: 500px;
+  /* Animation for the modal appearing */
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ffc107; /* Use your theme's warning color */
+  padding-bottom: 1rem;
+}
+
+/* Keyframe animation for the fade-in effect */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

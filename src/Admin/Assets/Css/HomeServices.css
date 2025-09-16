@@ -1,0 +1,216 @@
+
+.thin-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Firefox */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+/* Extracted inline CSS styles */
+.home-services-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+/* Apply thin scrollbar to table wrapper */
+.home-services-table-wrapper::-webkit-scrollbar {
+  height: 8px;
+}
+
+.home-services-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.home-services-table-wrapper::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.home-services-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Firefox */
+.home-services-table-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+.home-services-table {
+  min-width: 1200px;
+  margin-bottom: 0;
+}
+
+.home-services-table.table-striped tbody tr:nth-of-type(odd) {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.home-services-table.table-hover tbody tr:hover {
+  background-color: rgba(0, 0, 0, 0.075);
+}
+
+.home-services-thead {
+  background-color: #071118d4;
+  color:white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.home-services-th {
+  white-space: nowrap;
+  padding: 12px 8px;
+  font-weight: bold;
+  border-bottom: 2px solid #495057;
+}
+
+.home-services-th:first-child {
+  min-width: 60px;
+}
+
+.home-services-th:nth-child(2) {
+  min-width: 120px;
+}
+
+.home-services-th:nth-child(3) {
+  min-width: 180px;
+}
+
+.home-services-th:nth-child(4) {
+  min-width: 120px;
+}
+
+.home-services-th:nth-child(5) {
+  min-width: 150px;
+}
+
+.home-services-th:nth-child(6) {
+  min-width: 100px;
+}
+
+.home-services-th:nth-child(7) {
+  min-width: 120px;
+}
+
+.home-services-th:nth-child(8) {
+  min-width: 140px;
+}
+
+.home-services-th:nth-child(9) {
+  min-width: 160px;
+}
+
+.home-services-th:nth-child(10) {
+  min-width: 150px;
+}
+
+.home-services-th:nth-child(11) {
+  min-width: 160px;
+}
+
+.home-services-th:nth-child(12) {
+  min-width: 130px;
+}
+
+.home-services-th:nth-child(13) {
+  min-width: 60px;
+}
+
+.home-services-th:nth-child(14) {
+  min-width: 110px;
+}
+
+.home-services-td {
+  padding: 12px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.home-services-td:nth-child(4) {
+  padding: 12px 8px 0px 8px;
+}
+
+/* Action buttons styling */
+.home-services-action-buttons {
+  display: flex;
+  gap: 8px;
+  
+  
+}
+
+.home-services-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  min-width: 70px;
+}
+
+.home-services-btn-approve {
+  background-color: #28a745;
+  color: white;
+}
+
+.home-services-btn-approve:hover {
+  background-color: #218838;
+  transform: translateY(-1px);
+}
+
+.home-services-btn-reject {
+  background-color: #dc3545;
+  color: white;
+}
+
+.home-services-btn-reject:hover {
+  background-color: #c82333;
+  transform: translateY(-1px);
+}
+
+.home-services-btn:active {
+  transform: translateY(0);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .home-services-action-buttons {
+    flex-direction: column;
+  }
+  
+  .home-services-btn {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  
+  .home-services-th,
+  .home-services-td {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+}
+.homeS{
+margin-top: 80px;
+font-weight:700 ;
+}
