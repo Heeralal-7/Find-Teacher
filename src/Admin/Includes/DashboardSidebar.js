@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import logo from "../Assets/images/logo-removebg-preview.png"
+import logo from "../Assets/images/frp_logo.png"
 import { NavLink, Link } from "react-router-dom";
 import "../Assets/Css/style.css"
 
@@ -71,7 +71,7 @@ const DashboardSidebar = () => {
       >
         <div className="h-100 w-100">
           {/* Brand logo */}
-          <div className="border-bottom p-3 d-flex justify-content-between align-items-center">
+          <div className="border-bottom p-3 d-flex justify-content-center align-items-center">
             <Link className="navbar-brand">
               <img
                 src={logo}
@@ -104,7 +104,7 @@ const DashboardSidebar = () => {
                 onClick={() => isMobile && closeSidebar()}
               >
                 <i className="bi bi-house-door me-3 icon-xxs fs-5 nav-icon icon-color" />
-                <span className="nav-text" style={{ fontSize: "14px", color: "#1D7BA9" }}>
+                <span className="nav-text" style={{ fontSize: "14px", color: "#5D0193" }}>
                   Dashboard
                 </span>
               </NavLink>
@@ -119,8 +119,8 @@ const DashboardSidebar = () => {
                 onClick={() => isMobile && closeSidebar()}
               >
                 <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Home Services
+                <span className="nav-text" style={{ color: "#5D0193", fontSize: "14px" }}>
+                 Services
                 </span>
               </NavLink>
             </li>
@@ -135,7 +135,7 @@ const DashboardSidebar = () => {
                 onClick={() => isMobile && closeSidebar()}
               >
                 <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
+                <span className="nav-text" style={{ color: "#5D0193", fontSize: "14px" }}>
                   Contact Us
                 </span>
               </NavLink>
@@ -151,185 +151,13 @@ const DashboardSidebar = () => {
                 onClick={() => isMobile && closeSidebar()}
               >
                 <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
+                <span className="nav-text" style={{ color: "#5D0193", fontSize: "14px" }}>
                   About Us
                 </span>
               </NavLink>
             </li>
 
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/posted-property"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Posted Property
-                </span>
-              </NavLink>
-            </li>
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/create-propertyType"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Create Property
-                </span>
-              </NavLink>
-            </li>
           
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/create-list-packages"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Create Packages
-                </span>
-              </NavLink>
-            </li>
-
-              <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/create-cities"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                 Create City
-                </span>
-              </NavLink>
-            </li>
-
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/upload-service"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Upload Services
-                </span>
-              </NavLink>
-            </li>
-
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/mover-service"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Mover Services
-                </span>
-              </NavLink>
-            </li>
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/create-mover-service"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                 Create Mover Services
-                </span>
-              </NavLink>
-            </li>
-          
-
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/legal-services"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Legal Services
-                </span>
-              </NavLink>
-            </li>
-
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/create-legal-services"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Create Legal Services
-                </span>
-              </NavLink>
-            </li>
-
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/create-guidelines"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Guideline Seller
-                </span>
-              </NavLink>
-            </li>
-            <li className="nav-item button-hover rounded-start rounded-pill">
-              <NavLink
-                to="/deshbord/create-testimonial"
-                end
-                className={({ isActive }) =>
-                  isActive ? "nav-link active d-flex align-items-center" : "nav-link d-flex align-items-center"
-                }
-                onClick={() => isMobile && closeSidebar()}
-              >
-                <i className="fa-regular fa-user icon-color me-3"></i>
-                <span className="nav-text" style={{ color: "#1D7BA9", fontSize: "14px" }}>
-                  Create Testimonial
-                </span>
-              </NavLink>
-            </li>
           </ul>
         </div>
       </div>
