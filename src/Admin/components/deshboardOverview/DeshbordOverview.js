@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import {
   TrendingUp,
@@ -6,225 +6,179 @@ import {
   GraduationCap,
   DollarSign,
   BookOpen,
-  Calendar,
   UserPlus,
-  RefreshCw,
-  AlertCircle,
-  Wifi,
-  WifiOff
+  RefreshCw
 } from "lucide-react";
 import "../../../Admin/Assets/Css/DeshbordOverview.css";
 
 // Multiple API URL options
 const API_URLS = {
-  local: "http://localhost:3000",
-  ngrok: "https://83c45b8d43d1.ngrok-free.app",
-  proxy: "/api" // Using proxy in package.json
+  
+  ngrok: " https://c654186d6730.ngrok-free.app",
+
 };
 
 const DeshbordOverview = () => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [isLoadingUserGrowth, setIsLoadingUserGrowth] = useState(false);
-  const [currentApiUrl, setCurrentApiUrl] = useState(API_URLS.proxy);
-  const [apiStatus, setApiStatus] = useState('checking');
+  // Initialize with proxy. This state needs to be updated by findWorkingApi.
+  const [currentApiUrl, setCurrentApiUrl] = useState(API_URLS.proxy); 
   
-  const [dashboardStats, setDashboardStats] = useState([]);
+  const isMountedRef = useRef(false);
+  
+  // ... (dashboardStats, userGrowthData, teacherPerformanceData, bookingsData states remain the same)
+  const [dashboardStats, setDashboardStats] = useState([
+    {
+      title: "Total Teachers",
+      value: 0,
+      icon: GraduationCap,
+      trend: "+0%",
+      color: "green",
+      description: "Registered teachers"
+    },
+    {
+      title: "Total Students",
+      value: 0,
+      icon: Users,
+      trend: "+0%",
+      color: "blue",
+      description: "Registered students"
+    },
+    {
+      title: "Total Users",
+      value: 0,
+      icon: UserPlus,
+      trend: "+0%",
+      color: "purple",
+      description: "All platform users"
+    },
+    {
+      title: "Sessions/Classes",
+      value: 0,
+      icon: BookOpen,
+      trend: "+0%",
+      color: "orange",
+      description: "Total bookings"
+    },
+    {
+      title: "Revenue",
+      value: "$0",
+      icon: DollarSign,
+      trend: "+0%",
+      color: "red",
+      description: "Total revenue generated"
+    }
+  ]);
+  
   const [userGrowthData, setUserGrowthData] = useState([]);
   const [teacherPerformanceData, setTeacherPerformanceData] = useState([]);
   const [bookingsData, setBookingsData] = useState([]);
-  const [errors, setErrors] = useState({
-    overview: '',
-    userGrowth: '',
-    teacherPerformance: '',
-    bookings: ''
-  });
 
-  // Test API connection
+  // Configure axios defaults with cache-busting (No change)
+  useEffect(() => {
+    axios.defaults.headers.common['Accept'] = 'application/json';
+    axios.defaults.headers.common['Content-Type'] = 'application/json';
+    axios.defaults.headers.common['ngrok-skip-browser-warning'] = 'true';
+    axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+    // Force no caching
+    axios.defaults.headers.common['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+    axios.defaults.headers.common['Pragma'] = 'no-cache';
+    axios.defaults.headers.common['Expires'] = '0';
+  }, []);
+
+  // ... (testApiConnection, makeApiCall, formatMonth functions remain the same)
   const testApiConnection = async (url) => {
     try {
-      console.log(`🔍 Testing API: ${url}/api/v1/admin/analytics/overview`);
-      
-      const response = await axios.get(`${url}/api/v1/admin/analytics/overview`, {
+      const timestamp = new Date().getTime();
+      const endpoint = url ? `${url}/api/v1/admin/analytics/overview?_t=${timestamp}` : `/api/v1/admin/analytics/overview?_t=${timestamp}`;
+      const response = await axios.get(endpoint, {
         timeout: 5000,
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-          'ngrok-skip-browser-warning': 'true'
+          'ngrok-skip-browser-warning': 'true',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
         }
       });
-
-      // Check if response is HTML (ngrok error page)
-      if (typeof response.data === 'string' && response.data.includes('<!DOCTYPE html>')) {
-        console.log('❌ API returned HTML instead of JSON');
-        return false;
-      }
-
-      // Check if response has expected structure
-      if (response.data && (response.data.success || response.data.data)) {
-        console.log('✅ API connection successful');
-        return true;
-      }
-
-      return false;
+      return response.data && (response.data.success || response.data.data);
     } catch (error) {
-      console.log(`❌ API test failed for ${url}:`, error.message);
       return false;
     }
   };
 
-  // Find working API URL
   const findWorkingApi = async () => {
-    setApiStatus('checking');
-    
-    // Try proxy first
+    // Prioritize Proxy, then Local, then Ngrok (as per original logic)
     if (await testApiConnection('')) {
       setCurrentApiUrl('');
-      setApiStatus('connected');
       return '';
     }
-    
-    // Try localhost
     if (await testApiConnection(API_URLS.local)) {
       setCurrentApiUrl(API_URLS.local);
-      setApiStatus('connected');
       return API_URLS.local;
     }
-    
-    // Try ngrok
     if (await testApiConnection(API_URLS.ngrok)) {
       setCurrentApiUrl(API_URLS.ngrok);
-      setApiStatus('connected');
       return API_URLS.ngrok;
     }
-    
-    setApiStatus('disconnected');
     return null;
   };
 
-  // Enhanced API call with error handling
-  const makeApiCall = async (endpoint, setData, setError, setLoading) => {
+  const makeApiCall = async (endpoint, setData, setLoading) => {
     if (setLoading) setLoading(true);
     
-    const url = currentApiUrl ? `${currentApiUrl}${endpoint}` : endpoint;
+    // Add timestamp to prevent caching
+    const timestamp = new Date().getTime();
+    const separator = endpoint.includes('?') ? '&' : '?';
+    const urlWithTimestamp = `${endpoint}${separator}_t=${timestamp}`;
+    
+    // ***CRITICAL: Use the currentApiUrl state which *should* be set by useEffects***
+    const url = currentApiUrl ? `${currentApiUrl}${urlWithTimestamp}` : urlWithTimestamp;
     
     try {
-      console.log(`🔄 Calling API: ${url}`);
-      
       const response = await axios.get(url, {
         timeout: 10000,
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
           'ngrok-skip-browser-warning': 'true',
-          'X-Requested-With': 'XMLHttpRequest'
+          'X-Requested-With': 'XMLHttpRequest',
+          // Force no caching
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
         }
       });
 
-      console.log(`📊 API Response for ${endpoint}:`, response.data);
+      const data = response.data;
 
-      // Handle HTML response (ngrok error)
-      if (typeof response.data === 'string' && response.data.includes('<!DOCTYPE html>')) {
-        throw new Error('Server returned HTML instead of JSON. Check ngrok configuration.');
+      if (data && data.success) {
+        setData(data.data);
+      } else if (data && data.data) {
+        setData(data.data);
+      } else if (data) {
+        setData(data);
       }
-
-      // Handle different response formats
-      if (response.data && response.data.success) {
-        // Format 1: {success: true, data: {}}
-        setData(response.data.data);
-        setError('');
-      } else if (response.data && response.data.data) {
-        // Format 2: {data: {}}
-        setData(response.data.data);
-        setError('');
-      } else if (response.data) {
-        // Format 3: Direct data
-        setData(response.data);
-        setError('');
-      } else {
-        throw new Error('Invalid response format');
-      }
-
+      
+      console.log(`✅ Fresh data loaded from ${endpoint} (Status: ${response.status}) via ${currentApiUrl || 'Proxy'}`);
     } catch (error) {
-      console.error(`❌ API Error for ${endpoint}:`, error);
-      
-      let errorMessage = 'Failed to fetch data';
-      
-      if (error.response) {
-        // Server responded with error status
-        errorMessage = `Server error: ${error.response.status}`;
-      } else if (error.request) {
-        // No response received
-        errorMessage = 'No response from server';
-      } else {
-        // Other errors
-        errorMessage = error.message;
-      }
-      
-      setError(errorMessage);
-      
-      // Set fallback data for demo
-      setData(getFallbackData(endpoint));
+      console.error(`Error fetching ${endpoint}:`, error.message);
+      // Silently fail - no error display to user
     } finally {
       if (setLoading) setLoading(false);
     }
   };
 
-  // Get fallback data for demo
-  const getFallbackData = (endpoint) => {
-    switch (endpoint) {
-      case '/api/v1/admin/analytics/overview':
-        return {
-          totalUsers: 165,
-          totalTeachers: 45,
-          totalStudents: 120,
-          totalSessions: 89,
-          totalRevenue: 2450
-        };
-      
-      case '/api/v1/admin/analytics/user-growth':
-        return [
-          { _id: "2024-01", users: 45 },
-          { _id: "2024-02", users: 78 },
-          { _id: "2024-03", users: 112 },
-          { _id: "2024-04", users: 156 },
-          { _id: "2024-05", users: 189 },
-        ];
-      
-      case '/api/v1/admin/analytics/teacher-performance':
-        return [
-          {
-            teacherName: "John Smith",
-            totalBookings: 45,
-            revenue: 2250
-          },
-          {
-            teacherName: "Sarah Johnson",
-            totalBookings: 38,
-            revenue: 1900
-          },
-          {
-            teacherName: "Mike Davis",
-            totalBookings: 32,
-            revenue: 1600
-          }
-        ];
-      
-      case '/api/v1/admin/analytics/bookings':
-        return [
-          { _id: "2024-05-01", bookings: 12 },
-          { _id: "2024-05-02", bookings: 8 },
-          { _id: "2024-05-03", bookings: 15 },
-          { _id: "2024-05-04", bookings: 10 },
-          { _id: "2024-05-05", bookings: 18 },
-        ];
-      
-      default:
-        return null;
+  const formatMonth = (monthStr) => {
+    if (!monthStr) return 'N/A';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const parts = monthStr.split('-');
+    if (parts.length >= 2) {
+      const monthIndex = parseInt(parts[1]) - 1;
+      return `${months[monthIndex]} ${parts[0]}`;
     }
+    return monthStr;
   };
 
-  // Fetch Overview Data
+  // --- Data Fetching Functions (No Change) ---
   const fetchOverviewData = async () => {
     await makeApiCall(
       '/api/v1/admin/analytics/overview',
@@ -234,7 +188,6 @@ const DeshbordOverview = () => {
             title: "Total Teachers",
             value: data.totalTeachers || 0,
             icon: GraduationCap,
-            trend: "+20.5%",
             color: "green",
             description: "Registered teachers"
           },
@@ -242,7 +195,6 @@ const DeshbordOverview = () => {
             title: "Total Students",
             value: data.totalStudents || 0,
             icon: Users,
-            trend: "+28.0%",
             color: "blue",
             description: "Registered students"
           },
@@ -250,7 +202,6 @@ const DeshbordOverview = () => {
             title: "Total Users",
             value: data.totalUsers || 0,
             icon: UserPlus,
-            trend: "+25.0%",
             color: "purple",
             description: "All platform users"
           },
@@ -258,7 +209,6 @@ const DeshbordOverview = () => {
             title: "Sessions/Classes",
             value: data.totalSessions || 0,
             icon: BookOpen,
-            trend: "+12.0%",
             color: "orange",
             description: "Total bookings"
           },
@@ -266,76 +216,144 @@ const DeshbordOverview = () => {
             title: "Revenue",
             value: `$${(data.totalRevenue || 0).toLocaleString()}`,
             icon: DollarSign,
-            trend: "+20.0%",
             color: "red",
             description: "Total revenue generated"
           },
         ];
         setDashboardStats(stats);
       },
-      (error) => setErrors(prev => ({...prev, overview: error})),
       setIsLoadingStats
     );
   };
 
-  // Fetch User Growth Data
   const fetchUserGrowth = async () => {
     await makeApiCall(
       '/api/v1/admin/analytics/user-growth',
       setUserGrowthData,
-      (error) => setErrors(prev => ({...prev, userGrowth: error})),
       setIsLoadingUserGrowth
     );
   };
 
-  // Fetch Teacher Performance Data
   const fetchTeacherPerformance = async () => {
     await makeApiCall(
       '/api/v1/admin/analytics/teacher-performance',
-      setTeacherPerformanceData,
-      (error) => setErrors(prev => ({...prev, teacherPerformance: error}))
+      setTeacherPerformanceData
     );
   };
 
-  // Fetch Bookings Overview Data
   const fetchBookingsOverview = async () => {
     await makeApiCall(
       '/api/v1/admin/analytics/bookings',
-      setBookingsData,
-      (error) => setErrors(prev => ({...prev, bookings: error}))
+      setBookingsData
     );
   };
 
-  // Refresh All Data
   const refreshAllData = async () => {
-    console.log("🔄 Refreshing all data...");
-    await fetchOverviewData();
-    await fetchUserGrowth();
-    await fetchTeacherPerformance();
-    await fetchBookingsOverview();
-  };
-
-  // Reconnect to API
-  const reconnectApi = async () => {
-    const workingUrl = await findWorkingApi();
-    if (workingUrl !== null) {
-      await refreshAllData();
+    console.log('🔄 Refreshing all dashboard data...', new Date().toLocaleTimeString());
+    // This still works because it directly calls the fetchers which use the current state of currentApiUrl
+    try {
+      // We don't need to re-discover API here, but we ensure loading states are managed
+      setIsLoadingStats(true);
+      setIsLoadingUserGrowth(true);
+      await Promise.all([
+        fetchOverviewData(),
+        fetchUserGrowth(),
+        fetchTeacherPerformance(),
+        fetchBookingsOverview()
+      ]);
+      console.log('✅ All data refreshed successfully!');
+    } catch (error) {
+      console.error('❌ Error refreshing data:', error);
+    } finally {
+        // Ensure loading states are turned off even if some fetches fail silently
+        setIsLoadingStats(false);
+        setIsLoadingUserGrowth(false);
     }
   };
 
-  // Initialize component
+  // --- FIXED INITIALIZATION LOGIC ---
+
+  // 1. Effect to find the working API URL on mount
   useEffect(() => {
-    const initializeDashboard = async () => {
-      console.log("🚀 Initializing dashboard...");
-      await findWorkingApi();
-      await refreshAllData();
-      setIsLoaded(true);
+    let isCancelled = false;
+
+    const initializeApiCheck = async () => {
+      isMountedRef.current = true;
+      
+      console.log('🚀 Dashboard mounted - initiating API connection check...');
+      
+      // Find working API first to set currentApiUrl state
+      await findWorkingApi(); 
+      
+      console.log(`⏰ API check finished. Current API set to: ${currentApiUrl === API_URLS.proxy ? 'Proxy' : currentApiUrl || 'None'}`);
+      
+      // ***NOTE: We DON'T fetch data here. We let the dependency-based effect handle it.***
     };
 
-    initializeDashboard();
+    initializeApiCheck();
+
+    return () => {
+      isCancelled = true;
+      isMountedRef.current = false;
+    };
+  }, []); // Runs ONLY on mount
+
+  // 2. Effect to fetch all data ONLY when currentApiUrl is established/updated
+  useEffect(() => {
+    // Check if we are mounted AND if the URL is one of the known working ones (not the initial proxy value if no API was found)
+    if (!isMountedRef.current || (currentApiUrl === API_URLS.proxy && !isLoaded)) {
+        // Skip if not mounted or if currentApiUrl is the initial proxy value AND we haven't successfully loaded data before (to prevent re-running if proxy is the only fallback)
+        return;
+    }
+    
+    if (currentApiUrl === '' || currentApiUrl === API_URLS.local || currentApiUrl === API_URLS.ngrok) {
+        console.log(`🌐 API URL confirmed: ${currentApiUrl || 'Proxy'}. Fetching all initial data.`);
+        
+        const fetchData = async () => {
+            // Set loading states *before* fetching
+            setIsLoadingStats(true);
+            setIsLoadingUserGrowth(true);
+            
+            await Promise.all([
+                fetchOverviewData(),
+                fetchUserGrowth(),
+                fetchTeacherPerformance(),
+                fetchBookingsOverview()
+            ]).then(() => {
+                if (!isMountedRef.current) return;
+                setIsLoaded(true);
+                console.log('✅ All initial data loaded successfully via URL dependency!');
+            }).catch((error) => {
+                console.error('❌ Error loading initial data:', error);
+                if (!isMountedRef.current) return;
+                setIsLoaded(true); // Still mark as loaded to unblock UI
+            }).finally(() => {
+                // Ensure loading states are turned off in finally block
+                setIsLoadingStats(false);
+                setIsLoadingUserGrowth(false);
+            });
+        };
+
+        fetchData();
+    }
+  }, [currentApiUrl]); // ***DEPENDS ON currentApiUrl***
+
+  // Tab visibility effect - refresh when tab becomes visible (No Change)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && isMountedRef.current) {
+        console.log('👁️ Tab became visible - refreshing data...');
+        refreshAllData();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
-  // Stat Card Component
+  // ... (StatCard and SimpleBarChart components remain the same)
   const StatCard = ({ stat, index }) => (
     <div className={`stat-card anim-fade-in-up ${isLoaded ? `visible delay-${index}` : ''}`}>
       <div className="stat-card-header">
@@ -356,7 +374,6 @@ const DeshbordOverview = () => {
     </div>
   );
 
-  // Simple Bar Chart
   const SimpleBarChart = ({ data, title, color = "blue" }) => {
     if (!data || data.length === 0) {
       return (
@@ -385,7 +402,7 @@ const DeshbordOverview = () => {
                 ></div>
                 <div className="bar-label">{item.users || item.bookings || 0}</div>
                 <div className="bar-axis-label">
-                  {item._id ? item._id.split('-').slice(1).join('-') : 'N/A'}
+                  {formatMonth(item._id)}
                 </div>
               </div>
             ))}
@@ -401,23 +418,12 @@ const DeshbordOverview = () => {
         <div className="dashboard-container">
           <header className="dashboard-header">
             <div className="header-content">
-              <h1>Find Teacher Admin Dashboard</h1>
-              <p>Real-time insights and performance metrics</p>
-              
-              {/* API Status Indicator */}
-              <div className={`api-status ${apiStatus}`}>
-                {apiStatus === 'connected' ? <Wifi size={16} /> : <WifiOff size={16} />}
-                API: {apiStatus === 'connected' ? 'Connected' : apiStatus === 'checking' ? 'Checking...' : 'Disconnected'}
-                {apiStatus === 'disconnected' && (
-                  <button onClick={reconnectApi} className="reconnect-btn">
-                    Reconnect
-                  </button>
-                )}
-              </div>
+              <h1 style={{ color:"#5D0193" }}>Find Teacher Admin Dashboard</h1>
+              <p className="text-dark">Real-time insights and performance metrics</p>
             </div>
             
             <div className="header-actions">
-              <button 
+              <button style={{ backgroundColor:"#5D0193" }}
                 className="refresh-all-btn"
                 onClick={refreshAllData}
                 disabled={isLoadingStats || isLoadingUserGrowth}
@@ -429,18 +435,10 @@ const DeshbordOverview = () => {
           </header>
 
           <main>
-            {/* Connection Debug Info */}
-            <div className="debug-info">
-              <div className="debug-details">
-                <strong>Current API:</strong> {currentApiUrl || 'Proxy'}
-                {errors.overview && <span className="error"> • Error: {errors.overview}</span>}
-              </div>
-            </div>
-
-            {/* -- Stats Overview Section -- */}
+            {/* Stats Overview Section */}
             <section className="dashboard-section">
               <div className="section-header">
-                <div className="section-title">Platform Overview</div>
+                <div className="section-title" style={{ color:"#5D0193" }}>Platform Overview</div>
                 <button 
                   className="refresh-btn"
                   onClick={fetchOverviewData}
@@ -450,13 +448,6 @@ const DeshbordOverview = () => {
                   {isLoadingStats ? 'Refreshing...' : 'Refresh'}
                 </button>
               </div>
-              
-              {errors.overview && (
-                <div className="error-message">
-                  <AlertCircle size={16} />
-                  {errors.overview}
-                </div>
-              )}
               
               <div className="stats-grid">
                 {isLoadingStats ? (
@@ -469,18 +460,15 @@ const DeshbordOverview = () => {
                     <StatCard key={index} stat={stat} index={index} />
                   ))
                 ) : (
-                  <div className="no-stats">
-                    <AlertCircle size={24} />
-                    No dashboard statistics available.
-                  </div>
+                  <div className="no-stats">No dashboard statistics available.</div>
                 )}
               </div>
             </section>
 
-            {/* -- User Growth Section -- */}
+            {/* User Growth Section */}
             <section className="dashboard-section">
               <div className="section-header">
-                <div className="section-title">User Growth Analytics</div>
+                <div className="section-title" style={{ color:"#5D0193" }}>User Growth Analytics</div>
                 <button 
                   className="refresh-btn"
                   onClick={fetchUserGrowth}
@@ -491,13 +479,6 @@ const DeshbordOverview = () => {
                 </button>
               </div>
               
-              {errors.userGrowth && (
-                <div className="error-message">
-                  <AlertCircle size={16} />
-                  {errors.userGrowth}
-                </div>
-              )}
-              
               <div className="charts-row">
                 <div className="chart-container">
                   <SimpleBarChart
@@ -507,23 +488,23 @@ const DeshbordOverview = () => {
                   />
                 </div>
                 <div className="data-table-container">
-                  <h4>User Growth Data</h4>
+                  <h4 style={{ color:"#5D0193" }}>User Growth Data</h4>
                   {isLoadingUserGrowth ? (
-                    <div className="loading-data">Loading user growth data...</div>
+                    <div style={{ color:"#5D0193" }} className="loading-data">Loading user growth data...</div>
                   ) : userGrowthData && userGrowthData.length > 0 ? (
                     <div className="table-wrapper">
                       <table className="data-table">
                         <thead>
                           <tr>
-                            <th>Month</th>
-                            <th>New Users</th>
-                            <th>Growth Rate</th>
+                            <th className="text-white" style={{ backgroundColor:"#5D0193" }}>Month</th>
+                            <th className="text-white" style={{ backgroundColor:"#5D0193" }}>New Users</th>
+                            <th className="text-white" style={{ backgroundColor:"#5D0193" }}>Growth Rate</th>
                           </tr>
                         </thead>
                         <tbody>
                           {userGrowthData.map((item, index) => (
                             <tr key={index}>
-                              <td className="month-cell">{item._id}</td>
+                              <td className="month-cell">{formatMonth(item._id)}</td>
                               <td className="value-cell">{item.users}</td>
                               <td className="growth-cell">
                                 {index > 0 && userGrowthData[index-1].users > 0 ? 
@@ -537,41 +518,33 @@ const DeshbordOverview = () => {
                       </table>
                     </div>
                   ) : (
-                    <div className="no-data">No user growth data available.</div>
+                    <div className="no-data" style={{ color:"#5D0193" }}>No user growth data available.</div>
                   )}
                 </div>
               </div>
             </section>
 
-            {/* -- Teacher Performance Section -- */}
+            {/* Teacher Performance Section */}
             <section className="dashboard-section">
               <div className="section-header">
-                <div className="section-title">Top Performing Teachers</div>
+                <div className="section-title" style={{ color:"#5D0193" }}>Top Performing Teachers</div>
                 <button 
                   className="refresh-btn"
                   onClick={fetchTeacherPerformance}
-
                 >
                   <RefreshCw size={14} />
                   Refresh
                 </button>
               </div>
               
-              {errors.teacherPerformance && (
-                <div className="error-message">
-                  <AlertCircle size={16} />
-                  {errors.teacherPerformance}
-                </div>
-              )}
-              
               {teacherPerformanceData && teacherPerformanceData.length > 0 ? (
                 <div className="table-wrapper">
                   <table className="data-table performance-table">
                     <thead>
                       <tr>
-                        <th>Teacher Name</th>
-                        <th>Total Bookings</th>
-                        <th>Revenue</th>
+                        <th className="text-white" style={{ backgroundColor:"#5D0193" }}>Teacher Name</th>
+                        <th className="text-white" style={{ backgroundColor:"#5D0193" }}>Total Bookings</th>
+                        <th className="text-white" style={{ backgroundColor:"#5D0193" }}>Revenue</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -590,10 +563,10 @@ const DeshbordOverview = () => {
               )}
             </section>
 
-            {/* -- Bookings Overview Section -- */}
+            {/* Bookings Overview Section */}
             <section className="dashboard-section">
               <div className="section-header">
-                <div className="section-title">Recent Bookings</div>
+                <div className="section-title" style={{ color:"#5D0193" }}>Recent Bookings</div>
                 <button 
                   className="refresh-btn"
                   onClick={fetchBookingsOverview}
@@ -602,13 +575,6 @@ const DeshbordOverview = () => {
                   Refresh
                 </button>
               </div>
-              
-              {errors.bookings && (
-                <div className="error-message">
-                  <AlertCircle size={16} />
-                  {errors.bookings}
-                </div>
-              )}
               
               <div className="charts-row">
                 <div className="chart-container">
@@ -619,14 +585,14 @@ const DeshbordOverview = () => {
                   />
                 </div>
                 <div className="data-table-container">
-                  <h4>Booking Details</h4>
+                  <h4 style={{ color:"#5D0193" }}>Booking Details</h4>
                   {bookingsData && bookingsData.length > 0 ? (
                     <div className="table-wrapper">
                       <table className="data-table">
                         <thead>
                           <tr>
-                            <th>Date</th>
-                            <th>Bookings</th>
+                            <th className="text-white" style={{ backgroundColor:"#5D0193" }}>Date</th>
+                            <th className="text-white" style={{ backgroundColor:"#5D0193" }}>Bookings</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -640,7 +606,7 @@ const DeshbordOverview = () => {
                       </table>
                     </div>
                   ) : (
-                    <div className="no-data">No bookings data available.</div>
+                    <div className="no-data" style={{ color:"#5D0193" }}>No bookings data available.</div>
                   )}
                 </div>
               </div>

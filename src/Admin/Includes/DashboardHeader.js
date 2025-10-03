@@ -97,9 +97,12 @@ const DashboardHeader = () => {
   return (
     <>
       <div className="header px-0 mx-0">
-        <div className="navbar-custom navbar navbar-expand-lg bg-color shadow-sm px-0 mx-0 pe-5 me-5"
-          style={{ position: "fixed", top: "0px", width: "100%", zIndex: "99" }}>
+        <div className="navbar-custom navbar navbar-expand-lg bg-color  shadow-sm px-0 mx-0 pe-5 me-5"
+          style={{ position: "fixed", top: "0px", width: "100%", zIndex: "99",backgroundColor:"#5D0193" }}>
           <div className="container-fluid px-0">
+            <div>
+              <h5 className="text-white mt-3 ps-3" style={{ fontWeight: '600' }}>Admin Dashboard</h5>
+            </div>
             <ul className="navbar-nav navbar-right-wrap ms-lg-auto d-flex nav-top-wrap align-items-center ms-4 ms-lg-0">
               <li className="dropdown ms-2">
                 <Link to="#" className="rounded-circle" role="button"
