@@ -2,7 +2,7 @@ import React from "react";
 import { Navigate, Routes, Route, useLocation, Outlet } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-// import HomeServices from "./Admin/components/homeServices/HomeServices";
+import HomeServices from "./Admin/components/homeServices/HomeServices";
 import AdminDashboard from "./Admin/AdminDashboard";
 import DeshbordOverview from "./Admin/components/deshboardOverview/DeshbordOverview";
 import Login from "./Admin/components/login/Login";
@@ -72,7 +72,7 @@ function App() {
         {/* Protected Dashboard Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/admin" element={<AdminDashboard />} />
-          {/* <Route path="/deshbord/home-services" element={<HomeServices />} /> */}
+          <Route path="/deshbord/home-services" element={<HomeServices />} />
           <Route path="/desh-overview" element={<DeshbordOverview />} />
           {/* <Route path="/deshbord/contact" element={<ContactUs />} />
           <Route path="/deshbord/about-us" element={<AboutUs />} />
