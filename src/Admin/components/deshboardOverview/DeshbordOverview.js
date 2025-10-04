@@ -13,21 +13,24 @@ import "../../../Admin/Assets/Css/DeshbordOverview.css";
 
 // Multiple API URL options
 const API_URLS = {
-  
-  ngrok: " https://c654186d6730.ngrok-free.app",
-
+  ngrok: process.env.REACT_APP_API_URL,
 };
 
 const DeshbordOverview = () => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [isLoadingUserGrowth, setIsLoadingUserGrowth] = useState(false);
-  // Initialize with proxy. This state needs to be updated by findWorkingApi.
-  const [currentApiUrl, setCurrentApiUrl] = useState(API_URLS.proxy); 
+  const [currentApiUrl, setCurrentApiUrl] = useState(API_URLS.ngrok); 
+  const [error, setError] = useState(null);
   
   const isMountedRef = useRef(false);
   
-  // ... (dashboardStats, userGrowthData, teacherPerformanceData, bookingsData states remain the same)
+  // Get token from localStorage
+  const getAuthToken = () => {
+    return localStorage.getItem("admintoken");
+  };
+
+  // Dashboard stats state
   const [dashboardStats, setDashboardStats] = useState([
     {
       title: "Total Teachers",
@@ -75,73 +78,90 @@ const DeshbordOverview = () => {
   const [teacherPerformanceData, setTeacherPerformanceData] = useState([]);
   const [bookingsData, setBookingsData] = useState([]);
 
-  // Configure axios defaults with cache-busting (No change)
+  // Configure axios defaults with cache-busting and token
   useEffect(() => {
+    const token = getAuthToken();
     axios.defaults.headers.common['Accept'] = 'application/json';
     axios.defaults.headers.common['Content-Type'] = 'application/json';
     axios.defaults.headers.common['ngrok-skip-browser-warning'] = 'true';
     axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+    
+    // Add Authorization header if token exists
+    if (token) {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    }
+    
     // Force no caching
     axios.defaults.headers.common['Cache-Control'] = 'no-cache, no-store, must-revalidate';
     axios.defaults.headers.common['Pragma'] = 'no-cache';
     axios.defaults.headers.common['Expires'] = '0';
   }, []);
 
-  // ... (testApiConnection, makeApiCall, formatMonth functions remain the same)
+  // Test API connection with token
   const testApiConnection = async (url) => {
     try {
+      const token = getAuthToken();
+      if (!token) {
+        throw new Error('Authentication token not found');
+      }
+
       const timestamp = new Date().getTime();
       const endpoint = url ? `${url}/api/v1/admin/analytics/overview?_t=${timestamp}` : `/api/v1/admin/analytics/overview?_t=${timestamp}`;
+      
       const response = await axios.get(endpoint, {
         timeout: 5000,
         headers: {
           'ngrok-skip-browser-warning': 'true',
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           'Pragma': 'no-cache',
-          'Expires': '0'
+          'Expires': '0',
+          'Authorization': `Bearer ${token}`
         }
       });
       return response.data && (response.data.success || response.data.data);
     } catch (error) {
+      console.error('API connection test failed:', error.message);
       return false;
     }
   };
 
   const findWorkingApi = async () => {
-    // Prioritize Proxy, then Local, then Ngrok (as per original logic)
-    if (await testApiConnection('')) {
-      setCurrentApiUrl('');
-      return '';
+    try {
+      // Test ngrok first
+      if (await testApiConnection(API_URLS.ngrok)) {
+        setCurrentApiUrl(API_URLS.ngrok);
+        return API_URLS.ngrok;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error finding working API:', error);
+      return null;
     }
-    if (await testApiConnection(API_URLS.local)) {
-      setCurrentApiUrl(API_URLS.local);
-      return API_URLS.local;
-    }
-    if (await testApiConnection(API_URLS.ngrok)) {
-      setCurrentApiUrl(API_URLS.ngrok);
-      return API_URLS.ngrok;
-    }
-    return null;
   };
 
+  // Enhanced API call with token and error handling
   const makeApiCall = async (endpoint, setData, setLoading) => {
     if (setLoading) setLoading(true);
     
-    // Add timestamp to prevent caching
-    const timestamp = new Date().getTime();
-    const separator = endpoint.includes('?') ? '&' : '?';
-    const urlWithTimestamp = `${endpoint}${separator}_t=${timestamp}`;
-    
-    // ***CRITICAL: Use the currentApiUrl state which *should* be set by useEffects***
-    const url = currentApiUrl ? `${currentApiUrl}${urlWithTimestamp}` : urlWithTimestamp;
-    
     try {
+      const token = getAuthToken();
+      if (!token) {
+        throw new Error('Authentication token not found. Please login again.');
+      }
+
+      // Add timestamp to prevent caching
+      const timestamp = new Date().getTime();
+      const separator = endpoint.includes('?') ? '&' : '?';
+      const urlWithTimestamp = `${endpoint}${separator}_t=${timestamp}`;
+      
+      const url = currentApiUrl ? `${currentApiUrl}${urlWithTimestamp}` : urlWithTimestamp;
+      
       const response = await axios.get(url, {
-        timeout: 10000,
+        timeout: 15000,
         headers: {
           'ngrok-skip-browser-warning': 'true',
           'X-Requested-With': 'XMLHttpRequest',
-          // Force no caching
+          'Authorization': `Bearer ${token}`,
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           'Pragma': 'no-cache',
           'Expires': '0'
@@ -152,16 +172,49 @@ const DeshbordOverview = () => {
 
       if (data && data.success) {
         setData(data.data);
+        setError(null); // Clear any previous errors
       } else if (data && data.data) {
         setData(data.data);
+        setError(null);
       } else if (data) {
         setData(data);
+        setError(null);
       }
       
-      console.log(`✅ Fresh data loaded from ${endpoint} (Status: ${response.status}) via ${currentApiUrl || 'Proxy'}`);
+      console.log(`✅ Fresh data loaded from ${endpoint} (Status: ${response.status}) via ${currentApiUrl || 'Direct'}`);
     } catch (error) {
-      console.error(`Error fetching ${endpoint}:`, error.message);
-      // Silently fail - no error display to user
+      console.error(`❌ Error fetching ${endpoint}:`, error);
+      
+      let errorMessage = 'Failed to fetch data';
+      
+      if (error.code === 'NETWORK_ERROR' || error.code === 'ECONNREFUSED') {
+        errorMessage = 'Unable to connect to server. Please check your internet connection.';
+      } else if (error.response) {
+        const status = error.response.status;
+        
+        if (status === 304) {
+          errorMessage = 'Data not modified. Please try refreshing.';
+        } else if (status === 401) {
+          errorMessage = 'Authentication failed. Please login again.';
+          localStorage.removeItem("admintoken");
+        } else if (status === 403) {
+          errorMessage = 'Access denied. You do not have permission to view this data.';
+        } else if (status === 404) {
+          errorMessage = 'Requested resource not found.';
+        } else if (status === 500) {
+          errorMessage = 'Internal server error. Please try again later.';
+        } else {
+          errorMessage = `Server Error: ${status}`;
+        }
+      } else if (error.request) {
+        errorMessage = 'No response from server. Please check if the server is running.';
+      } else if (error.message.includes('Authentication token')) {
+        errorMessage = error.message;
+      } else {
+        errorMessage = `Error: ${error.message}`;
+      }
+      
+      setError(errorMessage);
     } finally {
       if (setLoading) setLoading(false);
     }
@@ -178,7 +231,7 @@ const DeshbordOverview = () => {
     return monthStr;
   };
 
-  // --- Data Fetching Functions (No Change) ---
+  // Data Fetching Functions
   const fetchOverviewData = async () => {
     await makeApiCall(
       '/api/v1/admin/analytics/overview',
@@ -250,11 +303,11 @@ const DeshbordOverview = () => {
 
   const refreshAllData = async () => {
     console.log('🔄 Refreshing all dashboard data...', new Date().toLocaleTimeString());
-    // This still works because it directly calls the fetchers which use the current state of currentApiUrl
     try {
-      // We don't need to re-discover API here, but we ensure loading states are managed
       setIsLoadingStats(true);
       setIsLoadingUserGrowth(true);
+      setError(null);
+      
       await Promise.all([
         fetchOverviewData(),
         fetchUserGrowth(),
@@ -265,15 +318,17 @@ const DeshbordOverview = () => {
     } catch (error) {
       console.error('❌ Error refreshing data:', error);
     } finally {
-        // Ensure loading states are turned off even if some fetches fail silently
-        setIsLoadingStats(false);
-        setIsLoadingUserGrowth(false);
+      setIsLoadingStats(false);
+      setIsLoadingUserGrowth(false);
     }
   };
 
-  // --- FIXED INITIALIZATION LOGIC ---
+  // Handle login redirect for authentication errors
+  const handleLoginRedirect = () => {
+    window.location.href = '/login';
+  };
 
-  // 1. Effect to find the working API URL on mount
+  // Effect to find the working API URL on mount
   useEffect(() => {
     let isCancelled = false;
 
@@ -285,9 +340,7 @@ const DeshbordOverview = () => {
       // Find working API first to set currentApiUrl state
       await findWorkingApi(); 
       
-      console.log(`⏰ API check finished. Current API set to: ${currentApiUrl === API_URLS.proxy ? 'Proxy' : currentApiUrl || 'None'}`);
-      
-      // ***NOTE: We DON'T fetch data here. We let the dependency-based effect handle it.***
+      console.log(`⏰ API check finished. Current API set to: ${currentApiUrl || 'None'}`);
     };
 
     initializeApiCheck();
@@ -296,21 +349,18 @@ const DeshbordOverview = () => {
       isCancelled = true;
       isMountedRef.current = false;
     };
-  }, []); // Runs ONLY on mount
+  }, []);
 
-  // 2. Effect to fetch all data ONLY when currentApiUrl is established/updated
+  // Effect to fetch all data when currentApiUrl is established
   useEffect(() => {
-    // Check if we are mounted AND if the URL is one of the known working ones (not the initial proxy value if no API was found)
-    if (!isMountedRef.current || (currentApiUrl === API_URLS.proxy && !isLoaded)) {
-        // Skip if not mounted or if currentApiUrl is the initial proxy value AND we haven't successfully loaded data before (to prevent re-running if proxy is the only fallback)
-        return;
+    if (!isMountedRef.current) {
+      return;
     }
     
-    if (currentApiUrl === '' || currentApiUrl === API_URLS.local || currentApiUrl === API_URLS.ngrok) {
-        console.log(`🌐 API URL confirmed: ${currentApiUrl || 'Proxy'}. Fetching all initial data.`);
+    if (currentApiUrl) {
+        console.log(`🌐 API URL confirmed: ${currentApiUrl}. Fetching all initial data.`);
         
         const fetchData = async () => {
-            // Set loading states *before* fetching
             setIsLoadingStats(true);
             setIsLoadingUserGrowth(true);
             
@@ -326,9 +376,8 @@ const DeshbordOverview = () => {
             }).catch((error) => {
                 console.error('❌ Error loading initial data:', error);
                 if (!isMountedRef.current) return;
-                setIsLoaded(true); // Still mark as loaded to unblock UI
+                setIsLoaded(true);
             }).finally(() => {
-                // Ensure loading states are turned off in finally block
                 setIsLoadingStats(false);
                 setIsLoadingUserGrowth(false);
             });
@@ -336,9 +385,9 @@ const DeshbordOverview = () => {
 
         fetchData();
     }
-  }, [currentApiUrl]); // ***DEPENDS ON currentApiUrl***
+  }, [currentApiUrl]);
 
-  // Tab visibility effect - refresh when tab becomes visible (No Change)
+  // Tab visibility effect - refresh when tab becomes visible
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible' && isMountedRef.current) {
@@ -353,7 +402,7 @@ const DeshbordOverview = () => {
     };
   }, []);
 
-  // ... (StatCard and SimpleBarChart components remain the same)
+  // StatCard Component
   const StatCard = ({ stat, index }) => (
     <div className={`stat-card anim-fade-in-up ${isLoaded ? `visible delay-${index}` : ''}`}>
       <div className="stat-card-header">
@@ -374,6 +423,7 @@ const DeshbordOverview = () => {
     </div>
   );
 
+  // SimpleBarChart Component
   const SimpleBarChart = ({ data, title, color = "blue" }) => {
     if (!data || data.length === 0) {
       return (
@@ -412,6 +462,33 @@ const DeshbordOverview = () => {
     );
   };
 
+  // Check if user is authenticated
+  const isAuthenticated = () => {
+    return !!getAuthToken();
+  };
+
+  // Show authentication error
+  if (error && error.includes('Authentication') && !isAuthenticated()) {
+    return (
+      <div className="container-fluid pt-5">
+        <div className="d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
+          <div className="text-center">
+            <div className="alert alert-warning" role="alert">
+              <h4 className="alert-heading">Authentication Required</h4>
+              <p className="mb-3">{error}</p>
+              <button 
+                className="btn btn-primary"
+                onClick={handleLoginRedirect}
+              >
+                Go to Login
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="container-fluid pt-5">
       <div className="dashboard-body">
@@ -420,9 +497,28 @@ const DeshbordOverview = () => {
             <div className="header-content">
               <h1 style={{ color:"#5D0193" }}>Find Teacher Admin Dashboard</h1>
               <p className="text-dark">Real-time insights and performance metrics</p>
+              
+              {/* Error Banner */}
+              {error && (
+                <div className="alert alert-warning mt-2 d-flex align-items-center justify-content-between">
+                  <div>
+                    <strong>Note:</strong> {error}
+                  </div>
+                  <button 
+                    className="btn btn-sm btn-outline-warning"
+                    onClick={refreshAllData}
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
             </div>
             
             <div className="header-actions">
+              <span className="badge bg-success me-2 d-flex align-items-center">
+                <TrendingUp className="w-3 h-3 me-1" />
+                {isAuthenticated() ? 'Authenticated' : 'Not Authenticated'}
+              </span>
               <button style={{ backgroundColor:"#5D0193" }}
                 className="refresh-all-btn"
                 onClick={refreshAllData}
